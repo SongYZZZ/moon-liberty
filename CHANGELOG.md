@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 — 2026-11-29
+
+Define the released project around standard-cell library revision auditing,
+model checks and four combinational NLDM queries. Withdraw the previous
+full-edition format goal from the delivery scope and document the change.
+The CLI explicitly labels the validation scope of compat and expand. The
+end-to-end review checks a reported invalid pin reference and traces a
+one-table revision through diff, SI query and extraction.
+
 ## 0.4.4 — 2026-10-29
 
 Cache complete state-reference scopes once per cell, and index user declarations

@@ -1,24 +1,16 @@
 # MoonLiberty
 
-**MoonLiberty：芯片标准单元库的 Liberty 解析、NLDM 时序查询与变更审计工具。**
+**MoonLiberty：面向标准单元库升级的变更审计与 NLDM 查表工具**
 
-[GitHub 仓库](https://github.com/SongYZZZ/moon-liberty) · [正式项目申报书](PROJECT_APPLICATION.md) · [范围与限制](docs/SUPPORT.md) · [验证记录](docs/TESTING.md) · [生态检索](docs/ECOSYSTEM_REVIEW.md)
+MoonLiberty 提供 MoonBit 库与原生命令行，供 PDK 维护者和 EDA 工具作者检查 .lib 输入、定位库版本之间的变化，并用 SI 单位核对组合时序表值。核心运行在 native、JS 和 Wasm GC。项目采用 Apache-2.0。
 
-**标准基线固定为 Synopsys Liberty 2017.06。**最终目标是该版本完整格式读写与格式层规则闭环；当前 0.4.4 仍为部分实现，完整符合性明确标为 false。[标准兼容契约](docs/STANDARD_CONFORMANCE.md)说明终点、缺口及与受限求值的关系，[复审说明](docs/RESUBMISSION_RESPONSE.md)说明本轮改动。
+| 使用场景 | 可验收结果 |
+| --- | --- |
+| 入库检查 | inspect 给出单元、标量引脚、时序弧和表的清单。lint 报告检查到的结构、引用、函数和表格错误以及位置 |
+| NLDM 查表 | query 以秒和法拉接收输入，对四类组合表执行标量、一维或二维查表，返回秒。歧义和越界默认报错 |
+| 库升级审计 | diff 定位结构、字段、逻辑和表值变化。extract 保留指定单元及库级上下文，可对提取结果重复查表 |
 
-原创 MoonBit 基础库与原生命令行，面向 PDK 维护者、EDA 工具作者和数字电路教学。将文本库转成可检查的结构，按明确的物理单位查询延迟，并在库升级时指出具体字段、逻辑函数或时序表变化。实现使用 Apache-2.0；作者为宋永振（SongYZZZ）。
-
-## 可以实际完成的工作
-
-- 带行列位置和资源上限的 Liberty 词法、分组及属性解析，保留未知厂商属性和分组，确定性写出。
-- 单元、引脚、时序弧和模板建模；支持 pin(A,B) 多名称标量引脚，检查重复名称、无效数值、引脚引用、函数引用及表格形状。
-- 标量、一维和二维 NLDM 表校验及插值；组合弧查询把秒、法拉映射到声明的库单位，结果输出秒。
-- 布尔函数解析、求值和有输入数上限的真值表。
-- 按结构路径比较库：忽略注释、属性顺序及部分等价数值写法，保留未知字段的差异；选择单元时保留所有库级上下文。
-- 显式标准版本 compat 报告、受控 include 展开、扩展声明及 18 族可追溯结构规则；包括总线、状态表、模板、三维表格和 30 种 2017.06 LVF 矩表的格式检查。
-- 九个原生命令、JSON 输出及明确退出码；写文件默认拒绝覆盖，失败时不发布部分结果。
-
-本工具不是完整 STA、工艺签核或电气等价证明系统；格式化成功也不代表语义无误。CCS/ECSM/LVF、三维查表、总线展开等不在当前求值范围内，详见[支持矩阵](docs/SUPPORT.md)。
+辅助命令提供规范化写出、布尔真值表、显式 include 展开和指定规则检查。格式规则参照 Liberty 2017.06，具体规则与输入限制见 [支持范围](docs/SUPPORT.md)。三项交付的输入、预期结果和运行方式见 [验收说明](docs/ACCEPTANCE.md)。[项目申报书](PROJECT_APPLICATION.md) · [范围变更记录](docs/RESUBMISSION_RESPONSE.md) · [GitHub 仓库](https://github.com/SongYZZZ/moon-liberty)
 
 ## 快速运行
 
@@ -64,12 +56,12 @@ import {
 }
 ```
 
-新增标准命令（其他命令见原有示例）：
+检查列明的格式规则和展开显式提供的源文件。
 
     moon run cmd/moon-liberty -- compat tests/fixtures/liberty2017/preserve-models.lib --standard 2017.06 --json
     moon run cmd/moon-liberty -- expand tests/fixtures/liberty2017/include-main.lib --sources tests/fixtures/liberty2017/sources.json --standard 2017.06 -o expanded.lib
 
-[三个标准案例](docs/STANDARD_CASES.md)附有 33 次 CLI 执行断言。格式完整兼容的目标包含 CCS/LVF、总线、状态和功耗结构；当前对这些数据保留、审计并明确不求值。
+[补充格式案例](docs/STANDARD_CASES.md)覆盖 33 次 CLI 执行。compat 的结果仅对应报告中列出的规则。可解析的高级模型结构可随库往返保存，数值查询限上述 NLDM 表。
 
 主要 API：
 
@@ -92,7 +84,7 @@ import {
 
 ## 验证与独立核对
 
-原生 **361 项测试**通过；纯核心 **336 项测试**分别在 JS、Wasm GC 通过。另有 30 次原 CLI、33 次标准 CLI 检查，不变量流程 70 次 CLI 调用（含 55 次高精度 Decimal 对照）；新增语料流程有 89 次 CLI 调用，其中 72 次为 Nangate 四个单元上的独立数值核对。使用独立 Python Liberty 解析器对真实库核对结构清单、完整往返、单元提取，并核对 **IHP 12 个单元上的 312 次时序数值查询**，另加 Nangate 72 次，共 384 次。独立工具仅作为可选测试过程，未复制进 MoonBit 实现或运行时依赖。
+原生 **361 项测试**通过；纯核心 **336 项测试**分别在 JS、Wasm GC 通过。另有 37 次 CLI 验收、33 次格式规则检查，不变量流程 70 次 CLI 调用（含 55 次高精度 Decimal 对照）；新增语料流程有 89 次 CLI 调用，其中 72 次为 Nangate 四个单元上的独立数值核对。使用独立 Python Liberty 解析器对真实库核对结构清单、完整往返、单元提取，并核对 **IHP 12 个单元上的 312 次时序数值查询**，另加 Nangate 72 次，共 384 次。独立工具仅作为可选测试过程，未复制进 MoonBit 实现或运行时依赖。
 
 ```powershell
 moon test --target js -p SongYZZZ/moon-liberty --deny-warn
@@ -116,13 +108,3 @@ moon bench --target native -p SongYZZZ/moon-liberty/benchmarks
 测试数据来自 Apache-2.0 的 IHP Open PDK，原始头部、固定版本和 SHA-256 均保留。它不是本项目移植来源，也不能证明工艺资格或完整标准符合性。详见 [NOTICE](NOTICE) 和 [LICENSE](LICENSE)。
 
 [发布消费者验证](docs/CONSUMER.md) · [完整自查报告](docs/FINAL_REVIEW.md)
-
-0.4.0 新增：单元局部 type 的作用域与遮蔽、ff 必需方程、公开数值对象复验、SI 前缀大小写、极值插值与逻辑引号身份修复。新增 Decimal 合成数据对照与 384 次真实库查询分别统计，不相加冒充真实样本数量。全部未完成标准项仍列在标准契约中。
-
-0.4.1 为保守修复版：统一表格形状校验、拒绝缺轴具名表的标量退化，严格解析 CLI 整数选项，并补齐 latch 的字段配对/状态值检查。SR 锁存器仍可省略 data_in/enable；公开 API 签名与 0.4.0 一致。
-
-0.4.2：补齐文件及 include 片段开头 UTF-8 BOM 的输入兼容，写出统一不带 BOM；修复紧邻裸值的续行、注释中 NUL 漏检、statetable 内部节点引用误报和有限外推的中间溢出。接口与求值范围保持一致。
-
-0.4.3 按 2026-10-29 提供的九项验收指南升级工具链。迁移新版 JSON 构造及格式器的 Int32/默认参数规范写法，代表用例的 JSON 和写出内容与旧版一致；详见[逐项验收证据](docs/ACCEPTANCE.md)。完整标准符合性仍为 false。
-
-0.4.4 补齐显式宽度、单端点与方向下的总线成员边界检查；修复扩展属性使用复杂语法绕过声明检查、重复作用域诊断放大及负转换时间外推。每个单元只建立一次状态引用环境，4096 个状态组的压力用例已纳入 CI；详见[复查报告](docs/FINAL_REVIEW.md)。

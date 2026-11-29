@@ -1,6 +1,6 @@
 # 十月报名材料核对
 
-规则核对日期：2026-10-28，工程证据更新至 2026-10-29。以[官方十月活动](https://moonbitlang.github.io/Hackathon2026/)为主，不把其他月份的规则直接套用。公开源码位置为 [src/App.tsx](https://github.com/moonbitlang/Hackathon2026/blob/main/src/App.tsx)，本轮重新读取默认分支的公开源码，核对十月报名与验收条款。原页面链接的飞书完整章程未成功读取，因此不声称逐条验证不可访问内容。
+规则核对日期：2026-10-28，工程证据更新至 2026-11-29。以[官方十月活动](https://moonbitlang.github.io/Hackathon2026/)为主，不把其他月份的规则直接套用。公开源码位置为 [src/App.tsx](https://github.com/moonbitlang/Hackathon2026/blob/main/src/App.tsx)，本轮重新读取默认分支的公开源码，核对十月报名与验收条款。原页面链接的飞书完整章程未成功读取，因此不声称逐条验证不可访问内容。
 
 ## 已核对的公开要求
 
@@ -21,8 +21,8 @@
 
 ## 防止再次发生身份混淆
 
-表单项目名：MoonLiberty：芯片标准单元库的 Liberty 解析、NLDM 时序查询与变更审计工具  
-表单仓库：https://github.com/SongYZZZ/moon-liberty  
+表单项目名：MoonLiberty：面向标准单元库升级的变更审计与 NLDM 查表工具
+表单仓库：https://github.com/SongYZZZ/moon-liberty
 附件：本仓库根 PROJECT_APPLICATION.md
 
 scripts/verify.py --identity 会检查旧项目名称没有进入正式申报书，模块和 Git origin 地址一致、README 识别一致、正文长度上限及有效历史数量。脚本不能判断每次提交的实质性，需要结合 git log --stat 人工复核。此仓库为全新历史，功能提交按实际领域组件推进；没有空提交，也未拆分重复代码来满足次数。
@@ -32,3 +32,5 @@ scripts/verify.py --identity 会检查旧项目名称没有进入正式申报书
 2026-10-21 专项补充：按初审反馈新增 Liberty 2017.06 固定版本、完整格式终点、受限求值关系及案例；不能将已实现规则的通过写成完整标准已完成。完整终审状态见 FINAL_REVIEW。
 
 2026-10-29 新增验收指南：编译器下限明确为 moonc 0.10.16，项目/CI 原固定 0.10.14 因此不再满足。本轮已按新下限迁移，九项逐条证据与范围限制见 [验收核对](ACCEPTANCE.md)。此处以用户提供的指南作为新增规则来源，未冒称已读取完整飞书章程。
+
+2026-11-29，0.5.0 重新界定为标准单元库升级审计与 NLDM 查表。旧申报书的完整格式目标已撤回。三个可执行交付与具体证据见 [验收说明](ACCEPTANCE.md)。官网现列 8—10 月季度现场终评为 11 月 28 日，材料能否纳入该轮复核以组委会通知为准。

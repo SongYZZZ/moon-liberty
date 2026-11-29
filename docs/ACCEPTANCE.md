@@ -26,7 +26,7 @@ moon run examples/query
 | 5. CI 覆盖检查、构建、测试 | 固定工具链、严格检查、release 构建、三后端测试及真实库核对 |
 | 6. 运行示例 | examples/inspect 和 examples/query，纳入 CI |
 | 7. 核心路径测试 | 361 项 native，纯核心 JS/Wasm GC 各 336 项，37 次 CLI 验收及 33 次规则检查。真实库数值核对见复查报告 |
-| 8. 发布到 Mooncakes | 发布版本、源码标签和从注册表实际安装的证据见 [消费者验证](CONSUMER.md) |
+| 8. 发布到 Mooncakes | 0.5.0 已实际发布，源码标签和从注册表安装的证据见 [消费者验证](CONSUMER.md) |
 | 9. 开源许可 | Apache-2.0。外部样本及测试读取器来源、版本与许可见 [REFERENCES](REFERENCES.md) |
 
 本页记录仓库工程自查。以往提交给赛事方的材料所涉及的范围变更，是否纳入该轮验收由组委会确认。 [工程复查报告](FINAL_REVIEW.md)

@@ -11,6 +11,8 @@
 | 辅助规则 | compat 输出 implemented_format_rules，expand 输出 syntax_roundtrip。支持边界见规则目录 |
 | 工具链和回归 | moonc/core 0.10.16+b1a0e846e。原生 361 项，核心 JS/Wasm GC 各 336 项。CLI 验收 37 次，辅助规则 33 次，不变量 70 次（含 55 次 Decimal 核对） |
 
+两套固定外部读取器核对了 IHP 312 次和 Nangate 72 次数值查询，共 384 次，并验证相应的结构往返和提取。Yosys 固定样本通过结构核对，ASAP7 原始缺分号样本继续返回错误。
+
 完整标准认证、CCS/ECSM/LVF 数值计算、路径 STA 和向量展开均在交付范围之外。解析成功的扩展结构可保留，规则列表仅覆盖已实施项目。公开接口保留，JSON 增加适用范围。 [规则与格式范围](STANDARD_CONFORMANCE.md)
 
-发布源码、注册表安装和构建证据记录在消费者验证页。对已报赛事轮次能否采用本次范围，由组委会确认。 [消费者验证](CONSUMER.md) · [0.4.4 复查记录](history/FINAL_REVIEW_0_4_4.md)
+0.5.0 已发布并通过独立安装运行。GitHub 对发布源码的完整 CI 通过。 [CI](https://github.com/SongYZZZ/moon-liberty/actions/runs/46223796816)对已报赛事轮次能否采用本次范围，由组委会确认。 [消费者验证](CONSUMER.md) · [0.4.4 复查记录](history/FINAL_REVIEW_0_4_4.md)

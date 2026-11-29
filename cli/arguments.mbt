@@ -183,12 +183,12 @@ pub fn parse_arguments(
 
 ///|
 pub fn help(command : String) -> String {
-  let prefix = "MoonLiberty 0.4.4\n"
+  let prefix = "MoonLiberty 0.5.0\n"
   let body = match command {
     "compat" =>
-      "Usage: moon-liberty compat FILE --standard 2017.06 [--sources JSON] [--json]\nReport implemented format checks, roundtrip and evaluation coverage. No complete conformance claim.\n"
+      "Usage: moon-liberty compat FILE --standard 2017.06 [--sources JSON] [--json]\nRun the documented format rules and check syntax roundtrip. The report lists rule IDs and evaluation limits.\n"
     "expand" =>
-      "Usage: moon-liberty expand FILE --standard 2017.06 [--sources JSON] -o OUTPUT [--force] [--json]\nExpand include_file from an explicit JSON source-text map; no implicit file reads.\n"
+      "Usage: moon-liberty expand FILE --standard 2017.06 [--sources JSON] -o OUTPUT [--force] [--json]\nExpand include_file from an explicit JSON source-text map and verify syntax roundtrip.\n"
     "inspect" =>
       "Usage: moon-liberty inspect FILE [--json]\nInventory cells, directly declared scalar pins (shared names expanded), arcs, tables and unit scales. Bus/bundle omissions are reported as warnings.\n"
     "lint" =>

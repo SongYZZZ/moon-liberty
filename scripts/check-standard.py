@@ -26,12 +26,13 @@ def main():
 
     matrix = json.loads((ROOT / "docs/standards/liberty-2017.06.json").read_text(encoding="utf-8"))
     assert matrix["standard"] == "Liberty 2017.06"
+    assert matrix["validation_scope"] == "implemented_format_rules"
     assert matrix["complete_standard_conformance"] is False
     rows = matrix["rows"]
     assert len({row["id"] for row in rows}) == len(rows)
     for row in rows:
         assert row["status"] in {"partial", "implemented_subset", "preserved_only"}
-        assert row["open_items"] and row["evidence"]
+        assert row["limitations"] and row["evidence"]
         assert all((ROOT / evidence).is_file() for evidence in row["evidence"])
     for material in ("PROJECT_APPLICATION.md", "README.md", "docs/STANDARD_CONFORMANCE.md"):
         assert "2017.06" in (ROOT / material).read_text(encoding="utf-8")
@@ -57,6 +58,7 @@ def main():
     accepted = run("compat", source, "--sources", sources, *profile)
     assert accepted["implemented_rule_ids"] == [r["id"] for r in rules["rules"]]
     assert accepted["rule_inventory_exhaustive"] is False
+    assert accepted["validation_scope"] == matrix["validation_scope"]
     assert accepted["implemented_checks_passed"] and accepted["roundtrip_verified"]
     assert accepted["complete_standard_conformance"] is False
 
@@ -65,7 +67,9 @@ def main():
     with tempfile.TemporaryDirectory(prefix="standard-", dir=artifacts) as tmp:
         tmp = Path(tmp)
         expanded = tmp / "expanded.lib"
-        run("expand", source, "--sources", sources, *profile, "-o", expanded)
+        expansion = run("expand", source, "--sources", sources, *profile, "-o", expanded)
+        assert expansion["validation_scope"] == "syntax_roundtrip"
+        assert expansion["complete_standard_conformance"] is False
         assert "include_file" not in expanded.read_text(encoding="utf-8")
         assert run("lint", expanded, "--json")["errors"] == 0
         answer = run("query", expanded, "--cell", "INV_X1", "--pin", "Y", "--related", "A",

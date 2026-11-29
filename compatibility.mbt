@@ -291,7 +291,7 @@ fn inspect_format(
 
 ///|
 /// Check implemented format rules and report separate format/evaluation coverage.
-/// complete_conformance remains false until the full edition checklist is closed.
+/// Reports cover the implemented rules only. The legacy complete_conformance field is false.
 pub fn compatibility_report(
   root : Group,
   standard~ : StandardEdition = Liberty2017_06,
@@ -338,6 +338,7 @@ pub fn compatibility_json(report : CompatibilityReport) -> Json {
     "schema": "moonliberty.compatibility.v1",
     "target_standard": Json(report.standard.label()),
     "version_detection": "caller_declared",
+    "validation_scope": "implemented_format_rules",
     "library": Json(report.library),
     "implemented_checks_passed": Json(errors == 0),
     "complete_standard_conformance": Json(report.complete_conformance),

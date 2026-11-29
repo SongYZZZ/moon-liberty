@@ -26,7 +26,7 @@ pub async fn run(request : Request) -> Int32 {
       0
     }
     Version => {
-      @stdio.stdout.write("moon-liberty 0.4.4\n")
+      @stdio.stdout.write("moon-liberty 0.5.0\n")
       0
     }
     Run(config) => {
@@ -226,6 +226,7 @@ async fn standard_command(config : Config) -> Int32 {
         "status": "expanded",
         "output": Json(output),
         "target_standard": Json(standard.label()),
+        "validation_scope": "syntax_roundtrip",
         "complete_standard_conformance": false,
       },
       "Wrote expanded library: " + output + "\n",

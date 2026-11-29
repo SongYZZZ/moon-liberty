@@ -37,8 +37,14 @@ def main():
              "--table", "cell_rise", "--slew", "6e-11", "--load", "1.1e-14", "--json"]
     assert run("inspect", basic, "--json")["cells"] == 2
     assert run("lint", basic, "--json")["errors"] == 0
-    assert run("lint", bad, "--json", code=1)["errors"] >= 3
-    assert math.isclose(run(*query)["seconds"], 9e-11, rel_tol=1e-12)
+    rejected = run("lint", bad, "--json", code=1)
+    findings = {f["code"]: f for f in rejected["findings"]}
+    assert {"NegativeArea", "UnknownSignal", "UnknownRelatedPin"} <= findings.keys()
+    pin_error = findings["UnknownRelatedPin"]
+    assert pin_error["path"] == "bad/cell:INV/pin:Y/timing:NO_PIN"
+    assert (pin_error["line"], pin_error["column"]) == (9, 7)
+    reference_delay = run(*query)["seconds"]
+    assert math.isclose(reference_delay, 9e-11, rel_tol=1e-12)
     out_of_range = query.copy()
     out_of_range[out_of_range.index("--slew") + 1] = "1e-6"
     assert "OutOfRange" in run(*out_of_range, code=2, parse=False).stderr
@@ -49,7 +55,7 @@ def main():
     assert [r["output"] for r in rows] == [True, True, True, False]
     assert run("truth", "A", "--max-inputs", "1.00000000000000001", code=2, parse=False).stderr
     assert run("diff", basic, basic, "--max-changes", "2.00000000000000001", code=2, parse=False).stderr
-    assert run("--version", parse=False).stdout.strip() == "moon-liberty 0.4.4"
+    assert run("--version", parse=False).stdout.strip() == "moon-liberty 0.5.0"
     artifacts = ROOT / "artifacts"
     artifacts.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="cli-", dir=artifacts) as tmp:
@@ -65,6 +71,30 @@ def main():
         changed.write_text(basic.read_text(encoding="utf-8").replace("area : 2.0", "area : 2.5"), encoding="utf-8")
         difference = run("diff", basic, changed, "--json", code=1)
         assert difference["total_changes"] == 1, difference
+
+        # Trace one actual timing-table change from the diff to its SI result.
+        revised = target / "revised.lib"
+        original = basic.read_text(encoding="utf-8")
+        old_values = 'values ("0.02, 0.06", "0.12, 0.16")'
+        new_values = 'values ("0.06, 0.10", "0.16, 0.20")'
+        assert original.count(old_values) == 1
+        revised.write_text(original.replace(old_values, new_values), encoding="utf-8")
+        timing_diff = run("diff", basic, revised, "--json", code=1)
+        assert timing_diff["total_changes"] == 1 and not timing_diff["truncated"], timing_diff
+        timing_change, = timing_diff["changes"]
+        assert timing_change["kind"] == "modified" and not timing_change["preview_truncated"]
+        assert "INV_X1" in timing_change["path"] and "cell_rise" in timing_change["path"]
+        assert "values" in timing_change["path"], timing_change
+        revised_delay = run("query", revised, *query[2:])["seconds"]
+        assert math.isclose(revised_delay, 1.3e-10, rel_tol=1e-12)
+
+        subset = target / "inv.lib"
+        run("extract", revised, "--cells", "INV_X1", "-o", subset, "--json")
+        assert run("inspect", subset, "--json")["cell_names"] == ["INV_X1"]
+        assert run("lint", subset, "--json")["errors"] == 0
+        subset_delay = run("query", subset, *query[2:])["seconds"]
+        assert math.isclose(subset_delay, revised_delay, rel_tol=1e-12)
+        assert "InvalidLibrary" in run("diff", basic, bad, "--json", code=2, parse=False).stderr
         malformed = target / "broken.lib"
         malformed.write_text("library(x){cell(A){", encoding="utf-8")
         failed = run("normalize", malformed, "-o", target / "absent.lib", code=2, parse=False)
@@ -111,7 +141,16 @@ def main():
     effective = sum(1 for p in sources for line in p.read_text(encoding="utf-8").splitlines()
                     if line.strip() and not line.lstrip().startswith("//"))
     report = {"cli_assertions": count, "moonbit_files": len(sources),
-              "effective_moonbit_lines": effective, "identity_checked": args.identity}
+              "effective_moonbit_lines": effective, "identity_checked": args.identity,
+              "review_scenarios": {
+                  "lint_rejection": {key: pin_error[key] for key in ("code", "path", "line", "column")},
+                  "nldm_query": {"reference_seconds": reference_delay, "out_of_range_exit": 2},
+                  "revision_audit": {
+                      "changed_path": timing_change["path"],
+                      "revised_seconds": revised_delay,
+                      "extracted_seconds": subset_delay,
+                  },
+              }}
     if args.identity:
         proposal = (ROOT / "PROJECT_APPLICATION.md").read_text(encoding="utf-8")
         module = (ROOT / "moon.mod").read_text(encoding="utf-8")

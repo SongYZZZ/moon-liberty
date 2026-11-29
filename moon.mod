@@ -1,6 +1,6 @@
 name = "SongYZZZ/moon-liberty"
 
-version = "0.4.4"
+version = "0.5.0"
 
 readme = "README.md"
 
@@ -10,7 +10,7 @@ license = "Apache-2.0"
 
 keywords = [ "liberty", "eda", "standard-cell", "nldm", "timing" ]
 
-description = "MoonBit Liberty standard-cell library parser, NLDM queries and semantic comparison"
+description = "Audit Liberty standard-cell library revisions and query supported combinational NLDM tables"
 
 preferred_target = "native"
 
